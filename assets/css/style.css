@@ -95,6 +95,167 @@ html{
     scroll-behavior: smooth;
 }
 
+/* ========================================
+   MOTION SYSTEM — DESIGN TOKENS
+   Brand motion strength: Medium
+   Caring, soft, premium movement
+======================================== */
+
+:root{
+    /* Duration tokens */
+    --motion-duration-fast: 0.5s;
+    --motion-duration-base: 0.8s;
+    --motion-duration-slow: 1.2s;
+
+    /* Easing tokens */
+    --motion-ease-base: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-ease-soft: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --motion-ease-decelerate: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Stagger delay between sequential children */
+    --motion-stagger-delay: 0.12s;
+
+    /* Image reveal duration */
+    --motion-image-reveal: 0.9s;
+
+    /* Hover transition duration */
+    --motion-hover: 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce){
+    :root{
+        /* Collapse durations to near-instant while keeping transforms
+           disabled so content stays visible without motion */
+        --motion-duration-fast: 0.01s;
+        --motion-duration-base: 0.01s;
+        --motion-duration-slow: 0.01s;
+        --motion-stagger-delay: 0s;
+        --motion-image-reveal: 0.01s;
+        --motion-hover: 0.01s;
+    }
+}
+
+/* ========================================
+   MOTION SYSTEM — REVEAL UTILITIES
+   Reusable in ROUND 2+. Not applied to any
+   existing section in this round.
+======================================== */
+
+.motion-reveal{
+    opacity: 0;
+    visibility: hidden;
+}
+
+.motion-reveal.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+}
+
+.motion-fade-up{
+    transform: translateY(30px);
+}
+
+.motion-fade-down{
+    transform: translateY(-30px);
+}
+
+.motion-fade-left{
+    transform: translateX(-30px);
+}
+
+.motion-fade-right{
+    transform: translateX(30px);
+}
+
+.motion-scale-reveal{
+    transform: scale(0.92);
+}
+
+.motion-clip-reveal{
+    clip-path: inset(0 100% 0 0);
+}
+
+.stagger-reveal > *{
+    opacity: 0;
+    transform: translateY(20px);
+    visibility: hidden;
+}
+
+.stagger-reveal > *.motion-is-visible,
+.stagger-reveal.motion-is-visible > *{
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+}
+
+/* Individual stagger delays — applied per child via inline style or utility */
+.motion-stagger-1{ --stagger-index: 0; }
+.motion-stagger-2{ --stagger-index: 1; }
+.motion-stagger-3{ --stagger-index: 2; }
+.motion-stagger-4{ --stagger-index: 3; }
+.motion-stagger-5{ --stagger-index: 4; }
+.motion-stagger-6{ --stagger-index: 5; }
+
+.motion-reveal,
+.motion-fade-up,
+.motion-fade-down,
+.motion-fade-left,
+.motion-fade-right,
+.motion-scale-reveal,
+.motion-clip-reveal,
+.stagger-reveal > *{
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base),
+        clip-path var(--motion-image-reveal) var(--motion-ease-base);
+    will-change: auto;
+}
+
+/* Stagger timing via custom property — JS sets inline --stagger-delay */
+.stagger-reveal > *{
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce){
+    .motion-reveal,
+    .motion-fade-up,
+    .motion-fade-down,
+    .motion-fade-left,
+    .motion-fade-right,
+    .motion-scale-reveal,
+    .motion-clip-reveal,
+    .stagger-reveal > *,
+    .stagger-reveal > *.motion-is-visible{
+        /* No transform/translate movement — content still shows */
+        transform: none !important;
+        clip-path: none !important;
+        opacity: 1;
+        visibility: visible;
+        transition: none !important;
+    }
+
+    .motion-reveal.motion-is-visible,
+    .stagger-reveal.motion-is-visible > *,
+    .stagger-reveal > *.motion-is-visible{
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+/* HERO background reveal state */
+.hero-bg.motion-is-visible{
+    transform: scale(1);
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .hero-bg{
+        transform: scale(1) !important;
+        opacity: 1 !important;
+        transition: none !important;
+    }
+}
+
 /* header */
 
 .header{
@@ -108,9 +269,14 @@ left: 0;
 }
 
 .nav-container{
-justify-content: space-between;
-padding: 10px 0;
-align-items: center;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 10px 0;
+}
+
+.iogo{
+    justify-self: start;
 }
 
 .iogo h4{
@@ -120,19 +286,19 @@ color: #1E6B57;
 }
 
 .nav{
-gap: 60px;
-font-size: 16px;
-font-weight: 400;
-align-items: center;
+    justify-self: center;
+    gap: 88px;
+    font-size: 16px;
+    font-weight: 400;
+    align-items: center;
 }
 
 .nav a{
 color: #111827;
 }
-.menu{
-gap: 188px;
-margin-right: 80px;
-align-items: center;
+
+.nav-btn-content{
+    justify-self: end;
 }
 .nav-btn{
 color: #fff;
@@ -175,11 +341,22 @@ display: inline-block;
 .hero{
 position: relative;
 width: 100%;
+}
+
+.hero-bg{
+position: absolute;
+inset: 0;
+z-index: -1;
 background: url('../image/hero-bg.jpg');
 background-size: cover;
 background-repeat: no-repeat;
 background-position: center;
-
+transform-origin: center;
+transform: scale(1.05);
+opacity: 0;
+transition:
+    transform 1400ms var(--motion-ease-base),
+    opacity 1400ms var(--motion-ease-base);
 }
 
 .hero-content{
@@ -260,26 +437,28 @@ gap: 26px;
     transform: translateY(-2px);
 }
 
-@media(max-width: 1200px){
-    .menu{
-        gap: 24px;
-        margin-right: 0;
-    }
+@media(max-width: 1439px){
     .nav{
-        gap: 24px;
+        gap: 72px;
+    }
+}
+@media(max-width: 1199px){
+    .nav{
+        gap: 48px;
     }
 }
 @media(max-width: 768px){
     .header{position: sticky;
     }
     .nav-container{
-        flex-direction: column;
+        grid-template-columns: 1fr;
         gap: 12px;
     }
-    .menu{
-        flex-direction: column;
-        gap: 12px;
-        width: 100%;
+    .iogo{
+        justify-self: center;
+    }
+    .nav-btn-content{
+        justify-self: center;
     }
     .nav{
         flex-wrap: wrap;
@@ -533,6 +712,22 @@ gap: 26px;
 .compare-image:focus-within{
     outline: 3px solid #1E6B57;
     outline-offset: -3px;
+}
+
+/* STASHMotion reveal — compare-image는 opacity 기반만 사용 (transform/clip-path 미건드림) */
+.compare-image.motion-reveal{
+    transform: none;
+}
+
+/* Divider 핸들 포커스 강화 (키보드 접근성) */
+.compare-divider span:focus-visible{
+    outline: 2px solid #1E6B57;
+    outline-offset: 2px;
+}
+
+/* 라벨 페이드인 — 기본은 표시 상태, JS 실패 시에도 콘텐츠 노출 보장 */
+.compare-label{
+    transition: opacity 0.7s ease;
 }
 
 /* 아래 안내 문구 */
@@ -810,6 +1005,72 @@ gap: 26px;
     }
 }
 
+/* STORAGE OPTIONS — STASHMotion stagger transition-delay */
+.storage-options-text .motion-reveal,
+.storage-card.motion-reveal,
+.storage-card-image img.motion-reveal{
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+/* Transform reset on reveal — card moves up then settles */
+.storage-options-text .motion-reveal.motion-fade-up.motion-is-visible{
+    transform: none;
+}
+
+.storage-card.motion-reveal.motion-fade-up.motion-is-visible{
+    transform: none;
+}
+
+/* Image reveal — opacity only, no layout impact */
+.storage-card-image img.motion-reveal{
+    opacity: 0;
+    visibility: hidden;
+}
+
+.storage-card-image img.motion-reveal.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Premium hover — image scale within card */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference){
+
+    .storage-card-image img{
+        transition: transform 0.5s ease;
+    }
+
+    .storage-card:hover .storage-card-image img{
+        transform: scale(1.03);
+    }
+
+    .storage-card:focus-visible{
+        outline: 2px solid #1E6B57;
+        outline-offset: 2px;
+    }
+}
+
+/* Reduced motion — STORAGE OPTIONS */
+@media (prefers-reduced-motion: reduce){
+
+    .storage-options-text .motion-reveal,
+    .storage-card.motion-reveal,
+    .storage-card-image img.motion-reveal{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+        transition-delay: 0s !important;
+    }
+
+    .storage-options-text .motion-reveal.motion-is-visible,
+    .storage-card.motion-reveal.motion-is-visible,
+    .storage-card-image img.motion-reveal.motion-is-visible{
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+}
+
 /* 3P END */
 /* 4P START */
 
@@ -1048,6 +1309,143 @@ gap: 26px;
 
     .plan-select:active{
         transform: translateY(0);
+    }
+}
+
+/* SPACE PLAN — STASHMotion Reveal */
+.space-plan-image.motion-reveal.motion-scale-reveal{
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.025);
+}
+
+.space-plan-image.motion-reveal.motion-scale-reveal.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-image-reveal) var(--motion-ease-decelerate);
+    will-change: auto;
+}
+
+.space-plan-text.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.space-plan-text.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.space-plan-text .motion-reveal{
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+.space-plan-text .motion-reveal.motion-fade-left{
+    transform: translateX(-20px);
+}
+
+.space-plan-text .motion-reveal.motion-fade-left.motion-is-visible{
+    transform: none;
+}
+
+.space-plan-list.stagger-reveal.motion-reveal > *{
+    opacity: 0;
+    transform: translateX(-20px);
+    visibility: hidden;
+}
+
+.space-plan-list.stagger-reveal.motion-reveal > *.motion-is-visible,
+.space-plan-list.stagger-reveal.motion-reveal.motion-is-visible > *{
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+}
+
+.space-plan-list .space-plan-row{
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce){
+    .space-plan-image.motion-reveal,
+    .space-plan-text.motion-reveal,
+    .space-plan-text .motion-reveal,
+    .space-plan-list .space-plan-row{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+        transition-delay: 0s !important;
+    }
+
+    .space-plan-image.motion-reveal.motion-is-visible,
+    .space-plan-text.motion-reveal.motion-is-visible,
+    .space-plan-text .motion-reveal.motion-is-visible,
+    .space-plan-list.stagger-reveal.motion-reveal.motion-is-visible > *{
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    .space-plan-list.stagger-reveal.motion-reveal > *,
+    .space-plan-list.stagger-reveal.motion-reveal > *.motion-is-visible{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+    }
+}
+
+/* SPACE PLAN — Refined Card Hover */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference){
+    .space-plan-row{
+        transition:
+            transform 0.3s var(--motion-ease-soft),
+            background-color 0.3s var(--motion-ease-soft),
+            box-shadow 0.3s var(--motion-ease-soft);
+    }
+
+    .space-plan-row:hover{
+        transform: translateY(-3px);
+    }
+
+    .space-plan-row .plan-select{
+        transition:
+            transform 0.25s var(--motion-ease-soft),
+            background-color 0.25s var(--motion-ease-soft),
+            border-color 0.25s var(--motion-ease-soft);
+    }
+
+    .space-plan-row:hover .plan-select{
+        transform: translateX(3px);
+    }
+
+    .is-recommended:hover .plan-select{
+        transform: translateX(3px);
+    }
+
+    .plan-badge{
+        transition: transform 0.3s var(--motion-ease-soft);
+    }
+
+    .space-plan-row:hover .plan-badge{
+        transform: scale(1.05);
     }
 }
 
@@ -1430,6 +1828,158 @@ gap: 26px;
     }
 
 }
+
+/* GARMENT PLAN — STASHMotion Reveal */
+.garment-plan-image.motion-reveal.motion-scale-reveal{
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.03);
+}
+
+.garment-plan-image.motion-reveal.motion-scale-reveal.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-image-reveal) var(--motion-ease-decelerate);
+    will-change: auto;
+}
+
+.garment-plan-text.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.garment-plan-text.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.garment-plan-text .motion-reveal{
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+.garment-plan-text .motion-reveal.motion-fade-right{
+    transform: translateX(20px);
+}
+
+.garment-plan-text .motion-reveal.motion-fade-right.motion-is-visible{
+    transform: none;
+}
+
+.garment-price-card.stagger-reveal.motion-reveal > *{
+    opacity: 0;
+    transform: translateX(20px);
+    visibility: hidden;
+}
+
+.garment-price-card.stagger-reveal.motion-reveal > *.motion-is-visible,
+.garment-price-card.stagger-reveal.motion-reveal.motion-is-visible > *{
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+}
+
+.garment-price-card .garment-price-item{
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce){
+    .garment-plan-image.motion-reveal,
+    .garment-plan-text.motion-reveal,
+    .garment-plan-text .motion-reveal,
+    .garment-price-card .garment-price-item{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+        transition-delay: 0s !important;
+    }
+
+    .garment-plan-image.motion-reveal.motion-is-visible,
+    .garment-plan-text.motion-reveal.motion-is-visible,
+    .garment-plan-text .motion-reveal.motion-is-visible,
+    .garment-price-card.stagger-reveal.motion-reveal.motion-is-visible > *{
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    .garment-price-card.stagger-reveal.motion-reveal > *,
+    .garment-price-card.stagger-reveal.motion-reveal > *.motion-is-visible{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+    }
+}
+
+/* GARMENT PLAN — Refined Card Hover */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference){
+    .garment-price-item{
+        transition:
+            transform 0.3s var(--motion-ease-soft),
+            background-color 0.3s var(--motion-ease-soft),
+            box-shadow 0.3s var(--motion-ease-soft);
+    }
+
+    .garment-price-item:hover{
+        transform: translateY(-3px);
+    }
+
+    .garment-price-item-active:hover{
+        background: #eaf5f0;
+    }
+
+    .garment-select-btn{
+        transition:
+            transform 0.25s var(--motion-ease-soft),
+            background-color 0.25s var(--motion-ease-soft),
+            border-color 0.25s var(--motion-ease-soft),
+            color 0.25s var(--motion-ease-soft);
+    }
+
+    .garment-price-item:hover .garment-select-btn{
+        transform: translateX(3px);
+    }
+
+    .garment-price-item-active:hover .garment-select-btn{
+        transform: translateX(3px);
+    }
+
+    .recommend-badge{
+        transition: transform 0.3s var(--motion-ease-soft);
+    }
+
+    .garment-price-item:hover .recommend-badge{
+        transform: scale(1.05);
+    }
+
+    .garment-progress span{
+        transition: transform 0.3s var(--motion-ease-soft);
+        transform-origin: left center;
+    }
+
+    .garment-price-item:hover .garment-progress span{
+        transform: scaleX(1.02);
+    }
+}
+
 /* 5P END */
 /* 6P START */
 
@@ -1739,6 +2289,172 @@ gap: 26px;
 
 }
 
+/* STORAGE & CARE — STASHMotion Reveal */
+.storage-care-visual.motion-reveal.motion-scale-reveal{
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.03);
+}
+
+.storage-care-visual.motion-reveal.motion-scale-reveal.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-image-reveal) var(--motion-ease-decelerate);
+    will-change: auto;
+}
+
+.storage-care-text.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.storage-care-text.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.storage-care-text .motion-reveal{
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+.storage-care-text .motion-reveal.motion-fade-right{
+    transform: translateX(20px);
+}
+
+.storage-care-text .motion-reveal.motion-fade-right.motion-is-visible{
+    transform: none;
+}
+
+.care-status.motion-reveal.motion-fade-left{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-20px);
+}
+
+.care-status.motion-reveal.motion-fade-left.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.care-card-list.stagger-reveal.motion-reveal > *{
+    opacity: 0;
+    transform: translateY(20px);
+    visibility: hidden;
+}
+
+.care-card-list.stagger-reveal.motion-reveal > *.motion-is-visible,
+.care-card-list.stagger-reveal.motion-reveal.motion-is-visible > *{
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+}
+
+.care-card-list .care-card{
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce){
+    .storage-care-visual.motion-reveal,
+    .storage-care-text.motion-reveal,
+    .storage-care-text .motion-reveal,
+    .care-status.motion-reveal,
+    .care-card-list .care-card{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+        transition-delay: 0s !important;
+    }
+
+    .storage-care-visual.motion-reveal.motion-is-visible,
+    .storage-care-text.motion-reveal.motion-is-visible,
+    .storage-care-text .motion-reveal.motion-is-visible,
+    .care-status.motion-reveal.motion-is-visible,
+    .care-card-list.stagger-reveal.motion-reveal.motion-is-visible > *{
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    .care-card-list.stagger-reveal.motion-reveal > *,
+    .care-card-list.stagger-reveal.motion-reveal > *.motion-is-visible{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+    }
+}
+
+/* STORAGE & CARE — Refined Card Hover */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference){
+    .care-card{
+        transition:
+            transform 0.3s var(--motion-ease-soft),
+            border-color 0.3s var(--motion-ease-soft),
+            box-shadow 0.3s var(--motion-ease-soft);
+    }
+
+    .care-card:hover{
+        transform: translateY(-4px);
+    }
+
+    .care-icon{
+        transition:
+            transform 0.3s var(--motion-ease-soft),
+            background-color 0.3s var(--motion-ease-soft),
+            border-color 0.3s var(--motion-ease-soft);
+    }
+
+    .care-card:hover .care-icon{
+        transform: translateY(-3px);
+        border-color: #b9d5ca;
+        background: #eef7f3;
+    }
+
+    .care-status{
+        transition:
+            transform 0.25s var(--motion-ease-soft),
+            border-color 0.25s var(--motion-ease-soft),
+            box-shadow 0.25s var(--motion-ease-soft);
+    }
+
+    .care-status-dot{
+        transition: transform 0.25s var(--motion-ease-soft);
+    }
+
+    .care-status:hover{
+        transform: translateY(-3px);
+        border-color: #b9d5ca;
+        box-shadow: 0 8px 20px rgba(30, 107, 87, 0.10);
+    }
+
+    .care-status:hover .care-status-dot{
+        transform: scale(1.4);
+    }
+}
+
 /* 6P END */
 /* 7P START */
 
@@ -1762,6 +2478,8 @@ gap: 26px;
 
 .mobile-app-content{
     max-width: 620px;
+    padding-top: 40px;
+    padding-bottom: 40px;
 }
 
 
@@ -1820,6 +2538,14 @@ gap: 26px;
     gap: 18px;
     padding: 12px 14px;
     border-radius: 14px;
+    transition:
+        background-color 0.3s var(--motion-ease-soft),
+        transform 0.3s var(--motion-ease-soft);
+}
+
+.mobile-app-feature.is-active{
+    background: rgba(255,255,255,0.05);
+    transform: translateX(8px);
 }
 
 
@@ -1834,6 +2560,16 @@ gap: 26px;
     color: #fff;
     font-size: 12px;
     font-weight: 700;
+    transition:
+        transform 0.3s var(--motion-ease-soft),
+        background-color 0.3s var(--motion-ease-soft),
+        box-shadow 0.3s var(--motion-ease-soft);
+}
+
+.mobile-app-feature.is-active .feature-number{
+    transform: scale(1.1);
+    background: #10b981;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
 }
 
 
@@ -1848,6 +2584,11 @@ gap: 26px;
     font-size: 16px;
     font-weight: 600;
     line-height: 1.4;
+    transition: color 0.3s var(--motion-ease-soft);
+}
+
+.mobile-app-feature.is-active .feature-text h3{
+    color: #10b981;
 }
 
 
@@ -1857,6 +2598,11 @@ gap: 26px;
     font-weight: 400;
     line-height: 1.7;
     word-break: keep-all;
+    transition: color 0.3s var(--motion-ease-soft);
+}
+
+.mobile-app-feature.is-active .feature-text p{
+    color: #a8d5ba;
 }
 
 
@@ -1875,28 +2621,158 @@ gap: 26px;
     max-width: 378px;
     height: auto;
     object-fit: contain;
+    transform-origin: center center;
+}
 
+.mobile-app-phone{
+    position: relative;
+}
+
+/* Phone Overlay Highlight Layer — Soft glow only, no borders */
+.phone-overlay{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.phone-highlight{
+    position: absolute;
+    left: 14%;
+    width: 72%;
+    border-radius: 10px;
+    box-shadow: 0 0 0 rgba(30, 107, 87, 0);
+    background: rgba(30, 107, 87, 0);
+    transition:
+        box-shadow 400ms ease-out,
+        background-color 400ms ease-out,
+        opacity 400ms ease-out;
+    will-change: auto;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.phone-highlight.is-active{
+    opacity: 1;
+    visibility: visible;
+    box-shadow: 0 0 20px rgba(30, 107, 87, 0.22);
+    background: rgba(30, 107, 87, 0.05);
+}
+
+/* Feature 01: 하단 '다시 받기 예약' 버튼 영역 */
+.phone-highlight-0{
+    top: 82%;
+    height: 8%;
+}
+
+/* Feature 02: 중간 '보관 현황' 콘텐츠 영역 */
+.phone-highlight-1{
+    top: 28%;
+    height: 45%;
+}
+
+/* Feature 03: 상단 '보관 환경' 정보 영역 */
+.phone-highlight-2{
+    top: 18%;
+    height: 7%;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .phone-highlight{
+        transition: none !important;
+    }
+
+    .phone-highlight.is-active{
+        box-shadow: none !important;
+        background: rgba(30, 107, 87, 0.08) !important;
+    }
+}
+
+@media (max-width: 1024px){
+    .phone-highlight{
+        left: 10%;
+        width: 80%;
+    }
+
+    .phone-highlight-0{
+        top: 82%;
+        height: 8%;
+    }
+
+    .phone-highlight-1{
+        top: 28%;
+        height: 45%;
+    }
+
+    .phone-highlight-2{
+        top: 18%;
+        height: 7%;
+    }
+}
+
+@media (max-width: 768px){
+    .phone-highlight{
+        left: 8%;
+        width: 84%;
+    }
+
+    .phone-highlight-0{
+        top: 82%;
+        height: 8%;
+    }
+
+    .phone-highlight-1{
+        top: 28%;
+        height: 45%;
+    }
+
+    .phone-highlight-2{
+        top: 18%;
+        height: 7%;
+    }
+}
+
+@media (max-width: 480px){
+    .phone-highlight{
+        left: 6%;
+        width: 88%;
+    }
+
+    .phone-highlight-0{
+        top: 82%;
+        height: 8%;
+    }
+
+    .phone-highlight-1{
+        top: 28%;
+        height: 45%;
+    }
+
+    .phone-highlight-2{
+        top: 18%;
+        height: 7%;
+    }
+}
+
+
+/* Phone wrapper for sticky positioning */
+.mobile-app-phone-wrapper{
+    position: sticky;
+    top: 120px;
+    height: fit-content;
+    max-height: calc(100vh - 160px);
 }
 
 
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference){
-
     .mobile-app-feature{
-        transition:
-            transform 0.25s ease,
-            background-color 0.25s ease;
-    }
-
-    .feature-number{
-        transition:
-            transform 0.25s ease,
-            background-color 0.25s ease;
+        cursor: pointer;
     }
 
     .mobile-app-feature:hover{
+        background: rgba(255,255,255,0.05);
         transform: translateX(6px);
-        background: rgba(255,255,255,0.035);
     }
 
     .mobile-app-feature:hover .feature-number{
@@ -1904,20 +2780,36 @@ gap: 26px;
         background: #10b981;
     }
 
+    .mobile-app-feature:hover .feature-text h3{
+        color: #10b981;
+    }
+
+    .mobile-app-feature:hover .feature-text p{
+        color: #a8d5ba;
+    }
 
     .mobile-app-phone img{
         transition:
-            transform 0.4s ease,
-            filter 0.4s ease;
+            transform 0.5s var(--motion-ease-soft),
+            filter 0.5s var(--motion-ease-soft);
     }
 
     .mobile-app-phone:hover img{
-        transform: translateY(-8px) scale(1.015);
-        filter: drop-shadow(
-            0 22px 28px rgba(0,0,0,0.28)
-        );
+        transform: translateY(-10px) scale(1.02);
+        filter: drop-shadow(0 24px 32px rgba(0,0,0,0.35));
+    }
+}
+
+
+/* Sticky Phone Parallax — Desktop only */
+@media (min-width: 1025px) and (prefers-reduced-motion: no-preference){
+    .mobile-app-phone-wrapper{
+        perspective: 1000px;
     }
 
+    .mobile-app-phone img{
+        will-change: transform;
+    }
 }
 
 
@@ -1932,6 +2824,17 @@ gap: 26px;
         grid-template-columns: minmax(0, 1fr) 340px;
         gap: 48px;
         min-height: auto;
+    align-items: start;
+    }
+
+    .mobile-app-content{
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+
+    .mobile-app-phone-wrapper{
+        position: static;
+        max-height: none;
     }
 
     .mobile-app-phone img{
@@ -1955,6 +2858,8 @@ gap: 26px;
 
     .mobile-app-content{
         max-width: none;
+        padding-top: 0;
+        padding-bottom: 0;
     }
 
     .mobile-app-label{
@@ -1980,7 +2885,7 @@ gap: 26px;
         margin-top: 32px;
     }
 
-    .mobile-app-phone{
+    .mobile-app-phone-wrapper{
         order: 2;
     }
 
@@ -2010,6 +2915,99 @@ gap: 26px;
         height: 32px;
     }
 
+}
+
+
+/* STASHMotion Reveal */
+.mobile-app-content.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.mobile-app-content.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.mobile-app-content .motion-reveal{
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+.mobile-app-content .motion-reveal.motion-fade-right{
+    transform: translateX(20px);
+}
+
+.mobile-app-content .motion-reveal.motion-fade-right.motion-is-visible{
+    transform: none;
+}
+
+.mobile-app-feature-list.stagger-reveal.motion-reveal > *{
+    opacity: 0;
+    transform: translateX(20px);
+    visibility: hidden;
+}
+
+.mobile-app-feature-list.stagger-reveal.motion-reveal > *.motion-is-visible,
+.mobile-app-feature-list.stagger-reveal.motion-reveal.motion-is-visible > *{
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+}
+
+.mobile-app-phone-wrapper .mobile-app-phone.motion-reveal.motion-scale-reveal{
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.04);
+}
+
+.mobile-app-phone-wrapper .mobile-app-phone.motion-reveal.motion-scale-reveal.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-image-reveal) var(--motion-ease-decelerate);
+    will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .mobile-app-content.motion-reveal,
+    .mobile-app-content .motion-reveal,
+    .mobile-app-feature-list .mobile-app-feature,
+    .mobile-app-phone-wrapper .mobile-app-phone.motion-reveal{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+        transition-delay: 0s !important;
+    }
+
+    .mobile-app-content.motion-reveal.motion-is-visible,
+    .mobile-app-content .motion-reveal.motion-is-visible,
+    .mobile-app-feature-list.stagger-reveal.motion-reveal.motion-is-visible > *,
+    .mobile-app-phone-wrapper .mobile-app-phone.motion-reveal.motion-is-visible{
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    .mobile-app-feature-list.stagger-reveal.motion-reveal > *,
+    .mobile-app-feature-list.stagger-reveal.motion-reveal > *.motion-is-visible{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+    }
 }
 
 /* 7P END */
@@ -2285,6 +3283,114 @@ gap: 26px;
         padding: 16px 0;
     }
 
+}
+
+/* DELIVERY & RETURN — STASHMotion Reveal */
+.delivery-return-content.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.delivery-return-content.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.delivery-return-content .motion-reveal{
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+.delivery-return-content .motion-reveal.motion-fade-left{
+    transform: translateX(-20px);
+}
+
+.delivery-return-content .motion-reveal.motion-fade-left.motion-is-visible{
+    transform: none;
+}
+
+.delivery-benefit-list.stagger-reveal.motion-reveal > *{
+    opacity: 0;
+    transform: translateY(20px);
+    visibility: hidden;
+}
+
+.delivery-benefit-list.stagger-reveal.motion-reveal > *.motion-is-visible,
+.delivery-benefit-list.stagger-reveal.motion-reveal.motion-is-visible > *{
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+}
+
+.delivery-benefit{
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+.delivery-care-badge.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.delivery-care-badge.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.delivery-return-visual.motion-reveal.motion-scale-reveal{
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.95);
+}
+
+.delivery-return-visual.motion-reveal.motion-scale-reveal.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-image-reveal) var(--motion-ease-decelerate);
+    will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .delivery-return-content.motion-reveal,
+    .delivery-return-content .motion-reveal,
+    .delivery-benefit,
+    .delivery-care-badge.motion-reveal,
+    .delivery-return-visual.motion-reveal{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+        transition-delay: 0s !important;
+    }
+
+    .delivery-benefit-list.stagger-reveal.motion-reveal > *,
+    .delivery-benefit-list.stagger-reveal.motion-reveal > *.motion-is-visible{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+    }
 }
 
 /* 8P END */
@@ -2569,6 +3675,114 @@ gap: 26px;
 
 }
 
+/* FINAL CTA — STASHMotion Reveal */
+.final-cta-label.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.final-cta-label.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.final-cta h2.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.final-cta h2.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.final-cta-desc.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.final-cta-desc.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.final-cta-buttons.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.final-cta-buttons.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.final-cta-benefits.stagger-reveal.motion-reveal > *{
+    opacity: 0;
+    transform: translateY(20px);
+    visibility: hidden;
+}
+
+.final-cta-benefits.stagger-reveal.motion-reveal > *.motion-is-visible,
+.final-cta-benefits.stagger-reveal.motion-reveal.motion-is-visible > *{
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+}
+
+.final-cta-benefits li{
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce){
+    .final-cta-label.motion-reveal,
+    .final-cta h2.motion-reveal,
+    .final-cta-desc.motion-reveal,
+    .final-cta-buttons.motion-reveal,
+    .final-cta-benefits li{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+        transition-delay: 0s !important;
+    }
+
+    .final-cta-benefits.stagger-reveal.motion-reveal > *,
+    .final-cta-benefits.stagger-reveal.motion-reveal > *.motion-is-visible{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+    }
+}
+
 /* 9P END */
 /* FOOTER START */
 
@@ -2817,6 +4031,148 @@ gap: 26px;
         word-break: keep-all;
     }
 
+}
+
+/* FOOTER — STASHMotion Reveal (content elements only, section container is always visible) */
+.footer-brand h2.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.footer-brand h2.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.footer-customer p.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.footer-customer p.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.footer-policy h3.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.footer-policy h3.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.footer-policy ul.stagger-reveal.motion-reveal > *{
+    opacity: 0;
+    transform: translateY(20px);
+    visibility: hidden;
+}
+
+.footer-policy ul.stagger-reveal.motion-reveal > *.motion-is-visible,
+.footer-policy ul.stagger-reveal.motion-reveal.motion-is-visible > *{
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+}
+
+.footer-policy ul li{
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+    transition-delay: var(--stagger-delay, 0s);
+}
+
+.footer-download h3.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.footer-download h3.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.footer-company.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.footer-company.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+.footer-copyright.motion-reveal.motion-fade-up{
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+}
+
+.footer-copyright.motion-reveal.motion-fade-up.motion-is-visible{
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+        opacity var(--motion-duration-base) var(--motion-ease-base),
+        transform var(--motion-duration-base) var(--motion-ease-base);
+    will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .footer-brand h2.motion-reveal,
+    .footer-customer p.motion-reveal,
+    .footer-policy h3.motion-reveal,
+    .footer-download h3.motion-reveal,
+    .footer-company.motion-reveal,
+    .footer-copyright.motion-reveal,
+    .footer-policy ul li{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+        transition-delay: 0s !important;
+    }
+
+    .footer-policy ul.stagger-reveal.motion-reveal > *,
+    .footer-policy ul.stagger-reveal.motion-reveal > *.motion-is-visible{
+        transform: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+    }
 }
 
 /* ========================================
